@@ -47,12 +47,19 @@ export default function SimpleWeather({ meta }: SimpleWeatherProps) {
 
       const fetchByIpOrFallback = async () => {
         try {
-          const ipRes = await fetch('http://ip-api.com/json/')
+          // 必须用 https 接口：https 页面请求 http 会被浏览器按 mixed content 拦截
+          const ipRes = await fetch('https://ipwho.is/')
           if (ipRes.ok) {
             const data = await ipRes.json()
-            if (data && data.lat && data.lon && isMounted) {
+            if (
+              data &&
+              data.success &&
+              typeof data.latitude === 'number' &&
+              typeof data.longitude === 'number' &&
+              isMounted
+            ) {
               setResolvedLocations([
-                { name: data.city || '当前位置', lat: data.lat, lon: data.lon },
+                { name: data.city || '当前位置', lat: data.latitude, lon: data.longitude },
               ])
               return
             }
